@@ -17,6 +17,7 @@
     screenCert: document.getElementById("screen-cert"),
     btnHome: document.getElementById("btn-home"),
     btnKnowledge: document.getElementById("btn-knowledge"),
+    btnResetProgress: document.getElementById("btn-reset-progress"),
     knowledgeCount: document.getElementById("knowledge-count"),
     toggleFreePlay: document.getElementById("toggle-free-play"),
     hudProgressText: document.getElementById("hud-progress-text"),
@@ -47,7 +48,8 @@
     certStars: document.getElementById("cert-stars"),
     certDate: document.getElementById("cert-date"),
     btnPrintCert: document.getElementById("btn-print-cert"),
-    btnCertBack: document.getElementById("btn-cert-back")
+    btnCertBack: document.getElementById("btn-cert-back"),
+    btnCertReset: document.getElementById("btn-cert-reset")
   };
 
   function loadState() {
@@ -751,6 +753,37 @@
     showScreen("cert");
   }
 
+  function confirmResetProgress() {
+    openModal({
+      icon: "🔄",
+      title: "確定要重新挑戰嗎？",
+      body: "這將會清除目前所有的<strong>過關進度、愛心紀錄、已解鎖知識卡與守護員稱號</strong>，並從第 1 關重新開始。",
+      actions: [
+        {
+          label: "確定清除並重新開始",
+          cls: "btn-danger",
+          onClick: () => {
+            try {
+              localStorage.removeItem(STORAGE_KEY);
+            } catch (_) {}
+            state.playerName = "";
+            state.cleared = {};
+            el.playerName.value = "";
+            session = null;
+            closeModal();
+            renderMap();
+            showScreen("map");
+          }
+        },
+        {
+          label: "取消",
+          cls: "btn-secondary",
+          onClick: closeModal
+        }
+      ]
+    });
+  }
+
   // 事件綁定
   el.playerName.addEventListener("input", (e) => {
     state.playerName = e.target.value;
@@ -777,6 +810,7 @@
   });
 
   el.btnKnowledge.addEventListener("click", openKnowledgeModal);
+  el.btnResetProgress.addEventListener("click", confirmResetProgress);
   el.btnCloseKnowledge.addEventListener("click", () =>
     el.knowledgeModal.classList.add("hidden")
   );
@@ -792,6 +826,7 @@
     renderMap();
     showScreen("map");
   });
+  el.btnCertReset.addEventListener("click", confirmResetProgress);
 
   // 初始化
   loadState();
