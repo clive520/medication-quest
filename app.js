@@ -222,11 +222,21 @@
     }
   }
 
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
   // ---------- 題型 1：分類題 ----------
   function renderClassifyStep(step) {
     if (!session.stepData || session.stepData.stepRef !== step) {
       session.stepData = {
         stepRef: step,
+        shuffledItems: shuffleArray(step.items),
         selectedChipId: null,
         assignments: {} // { [itemId]: binId }
       };
@@ -235,7 +245,7 @@
 
     const pool = document.createElement("div");
     pool.className = "classify-pool";
-    const unplaced = step.items.filter((it) => !data.assignments[it.id]);
+    const unplaced = data.shuffledItems.filter((it) => !data.assignments[it.id]);
 
     if (unplaced.length === 0) {
       pool.innerHTML = `<span class="helper-tip">✅ 所有項目都已放入分類區，請按下方「檢查分類」確認答案！</span>`;
@@ -247,7 +257,7 @@
     el.stageContainer.appendChild(pool);
 
     const binsGrid = document.createElement("div");
-    binsGrid.className = "bins-grid";
+    binsGrid.className = `bins-grid ${data.selectedChipId ? "has-selection" : ""}`;
 
     step.bins.forEach((bin) => {
       const box = document.createElement("div");
@@ -298,7 +308,7 @@
 
     const footer = document.createElement("div");
     footer.className = "stage-footer";
-    footer.innerHTML = `<span class="helper-tip">💡 操作提示：點選項目卡片（亮起黃色）後再點目標分類框，或直接拖曳放入。</span>`;
+    footer.innerHTML = `<span class="helper-tip">💡 操作提示：點選項目卡片（亮起黃色）後，再點目標分類框即可放入（電腦也可拖曳）。</span>`;
 
     const submitBtn = document.createElement("button");
     submitBtn.className = "btn-primary";
@@ -353,7 +363,11 @@
   // ---------- 題型 2：情境決策 ----------
   function renderScenarioStep(step) {
     if (!session.stepData || session.stepData.stepRef !== step) {
-      session.stepData = { stepRef: step, selectedIndex: null };
+      session.stepData = {
+        stepRef: step,
+        shuffledOptions: shuffleArray(step.options),
+        selectedIndex: null
+      };
     }
     const data = session.stepData;
     const keys = ["A", "B", "C", "D"];
@@ -361,7 +375,7 @@
     const grid = document.createElement("div");
     grid.className = "options-grid";
 
-    step.options.forEach((opt, idx) => {
+    data.shuffledOptions.forEach((opt, idx) => {
       const btn = document.createElement("button");
       btn.className = `option-btn ${data.selectedIndex === idx ? "selected" : ""}`;
       btn.innerHTML = `<span class="option-key">${keys[idx]}</span><span>${opt.text}</span>`;
@@ -382,7 +396,7 @@
     submitBtn.textContent = "送出決定";
     submitBtn.disabled = data.selectedIndex === null;
     submitBtn.addEventListener("click", () => {
-      const chosen = step.options[data.selectedIndex];
+      const chosen = data.shuffledOptions[data.selectedIndex];
       if (chosen.isCorrect) {
         handleStepSuccess(chosen.feedback);
       } else {
@@ -397,14 +411,18 @@
   // ---------- 題型 3：找碴 / 多選 ----------
   function renderSpotStep(step) {
     if (!session.stepData || session.stepData.stepRef !== step) {
-      session.stepData = { stepRef: step, pickedIds: new Set() };
+      session.stepData = {
+        stepRef: step,
+        shuffledCards: shuffleArray(step.cards),
+        pickedIds: new Set()
+      };
     }
     const data = session.stepData;
 
     const grid = document.createElement("div");
     grid.className = "spot-grid";
 
-    step.cards.forEach((c) => {
+    data.shuffledCards.forEach((c) => {
       const isPicked = data.pickedIds.has(c.id);
       const btn = document.createElement("button");
       btn.className = `spot-card ${isPicked ? "picked" : ""}`;
@@ -453,8 +471,14 @@
   // ---------- 題型 4：步驟排序 ----------
   function renderSequenceStep(step) {
     if (!session.stepData || session.stepData.stepRef !== step) {
-      // 打亂顯示順序
-      const shuffled = [...step.items].sort(() => Math.random() - 0.5);
+      // 打亂顯示順序，確保不會剛好直接是正確順序
+      let shuffled = shuffleArray(step.items);
+      if (shuffled.every((it, idx) => it.correctOrder === idx + 1)) {
+        shuffled = shuffleArray(step.items);
+        if (shuffled.every((it, idx) => it.correctOrder === idx + 1) && shuffled.length > 1) {
+          [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+        }
+      }
       session.stepData = {
         stepRef: step,
         shuffled,
