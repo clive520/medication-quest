@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>安心用藥大作戰｜六年級健康教育闖關活動</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 頂部狀態列 -->
+  <header class="top-hud">
+    <div class="hud-left">
+      <button id="btn-home" class="btn-icon-text" title="回到關卡地圖" style="display: none;">
+        <span>🗺️</span> 地圖
+      </button>
+      <div class="brand">
+        <span class="brand-icon">💊</span>
+        <div>
+          <h1 class="brand-title">安心用藥大作戰</h1>
+          <p class="brand-sub">六上健康知識家・生活情境闖關</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-center" id="hud-progress-wrap">
+      <div class="progress-label">
+        <span>總闖關進度</span>
+        <span id="hud-progress-text">0 / 8 關</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="hud-progress-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button id="btn-knowledge" class="btn-secondary btn-sm" title="查看已解鎖的課本知識卡">
+        📘 知識卡 (<span id="knowledge-count">0</span>/4)
+      </button>
+      <label class="teacher-toggle" title="開啟後可自由點選任何關卡（方便課堂展示）">
+        <input type="checkbox" id="toggle-free-play" />
+        <span>教師自由選關</span>
+      </label>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="main-container">
+    <!-- 畫面一：首頁與關卡地圖 -->
+    <section id="screen-map" class="screen active">
+      <div class="hero-card">
+        <div class="hero-content">
+          <span class="hero-badge">🏥 家庭健康守護員任務</span>
+          <h2>準備好挑戰「用藥安全」了嗎？</h2>
+          <p>
+            家裡的藥櫃亂成一團、阿嬤想自己買高血壓藥、過期藥水差點被倒進水槽⋯⋯<br />
+            運用你的健康知識，完成 <strong>4 大單元、共 8 道生活難關</strong>！每關只有 <strong>3 顆愛心 ❤️</strong>，小心別踩進生活陷阱喔！
+          </p>
+          <div class="hero-actions">
+            <div class="player-input-group">
+              <label for="player-name">守護員稱號：</label>
+              <input type="text" id="player-name" maxlength="12" placeholder="輸入你的名字（選填）" />
+            </div>
+            <button id="btn-start-next" class="btn-primary btn-lg">
+              🚀 開始第 1 關挑戰
+            </button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-cleared">0/8</div>
+            <div class="stat-label">已通過關卡</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-stars">0/24</div>
+            <div class="stat-label">獲得愛心星</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 四大單元地圖 -->
+      <div id="unit-grid" class="unit-grid"></div>
+
+      <!-- 結業證書入口（全破後亮起） -->
+      <div id="cert-banner" class="cert-banner hidden">
+        <div class="cert-banner-text">
+          <h3>🎉 恭喜完成全部 8 道關卡！</h3>
+          <p>你已經具備完整的用藥分級、保存、回收與安心用藥五大核心能力。</p>
+        </div>
+        <button id="btn-open-cert" class="btn-primary">🏆 領取小藥師結業證書</button>
+      </div>
+    </section>
+
+    <!-- 畫面二：關卡作答區 -->
+    <section id="screen-level" class="screen">
+      <div class="level-header-card">
+        <div class="level-meta">
+          <span id="level-unit-badge" class="unit-badge">單元一</span>
+          <span id="level-step-badge" class="step-badge">步驟 1 / 2</span>
+        </div>
+        <div class="level-title-row">
+          <div>
+            <h2 id="level-title">關卡標題</h2>
+            <p id="level-desc" class="level-desc">關卡說明</p>
+          </div>
+          <div class="hp-box" aria-label="剩餘健康愛心">
+            <span class="hp-label">健康愛心</span>
+            <div id="hp-hearts" class="hp-hearts">❤️❤️❤️</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 動態題目容器 -->
+      <div id="stage-container" class="stage-card"></div>
+    </section>
+
+    <!-- 畫面三：結業證書 -->
+    <section id="screen-cert" class="screen">
+      <div class="certificate-paper" id="certificate-paper">
+        <div class="cert-border">
+          <div class="cert-seal">🏅</div>
+          <p class="cert-kicker">國小六年級健康與體育・安心用藥認證</p>
+          <h2 class="cert-main-title">家庭安心用藥小藥師證書</h2>
+          <p class="cert-recipient">頒發給 <span id="cert-name">健康小藥師</span></p>
+          <p class="cert-body">
+            順利通過「藥品分級大解密」、「藥品保存保衛戰」、「過期藥品終結者」與「安心用藥五大核心」共八道生活情境難關，展現卓越的用藥安全判斷力！
+          </p>
+          <div class="cert-metrics">
+            <div>完成關卡：<strong id="cert-levels">8 / 8 關</strong></div>
+            <div>累計愛心：<strong id="cert-stars">24 / 24 顆</strong></div>
+            <div>認證日期：<strong id="cert-date"></strong></div>
+          </div>
+          <div class="cert-footer-actions no-print">
+            <button id="btn-print-cert" class="btn-primary">🖨️ 列印 / 另存 PDF 證書</button>
+            <button id="btn-cert-back" class="btn-secondary">🗺️ 回到關卡地圖</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 回饋彈窗（答對 / 答錯 / 失敗 / 過關） -->
+  <div id="feedback-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="modal-icon" class="modal-icon">✅</div>
+      <h3 id="modal-title" class="modal-title">標題</h3>
+      <div id="modal-body" class="modal-body">內容</div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- 課本知識卡彈窗 -->
+  <div id="knowledge-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <div class="modal-header-row">
+        <h3>📘 已解鎖的課本知識卡</h3>
+        <button id="btn-close-knowledge" class="btn-icon">✕</button>
+      </div>
+      <p class="modal-sub">每通過一個單元，就會解鎖該單元的重點整理！</p>
+      <div id="knowledge-list" class="knowledge-list"></div>
+    </div>
+  </div>
+
+  <script src="levels.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
